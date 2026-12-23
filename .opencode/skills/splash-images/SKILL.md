@@ -45,18 +45,18 @@ Unsplash 只在**编辑期选图**时用到：photo id 登记在 `scripts/image-
 
 ## 凭据
 
-Unsplash API 凭据（Access Key / Client-ID）：
+Unsplash API 凭据（Access Key / Client-ID）从环境变量读取，不要写进 SKILL.md、
+md、构建产物或前端代码：
 
+```bash
+export UNSPLASH_ACCESS_KEY="<your-access-key>"   # 编辑期离线选图用
 ```
-Application ID: 993854
-Access Key:     NkKT_saNa_iayiXwuFWqOTEx77bzoKNj4sOPsN3ZdYE
-```
 
-调用时放到请求头：`Authorization: Client-ID <Access Key>`。
+调用时放到请求头：`Authorization: Client-ID $UNSPLASH_ACCESS_KEY`。
 
-> ⚠️ 这是公开演示用的 demo key，速率有限（约 50 次/小时）。不要泄露到构建产物或
-> 前端代码里；它只用于**编辑期离线选图**。写进 md 的永远是本地路径，写进
-> `scripts/image-sources.json` 的只有 `photo-<ID>` 段，都不含 key。
+> ⚠️ 演示 key 速率有限（约 50 次/小时）。它只用于**编辑期离线选图**，
+> 写进 md 的永远是本地路径，写进 `scripts/image-sources.json` 的只有
+> `photo-<ID>` 段，都不含 key。
 
 ## 硬性原则
 
@@ -76,7 +76,7 @@ Access Key:     NkKT_saNa_iayiXwuFWqOTEx77bzoKNj4sOPsN3ZdYE
 ### 1. 搜索候选图（Unsplash Search API）
 
 ```bash
-ACCESS_KEY="NkKT_saNa_iayiXwuFWqOTEx77bzoKNj4sOPsN3ZdYE"
+ACCESS_KEY="${UNSPLASH_ACCESS_KEY:?set UNSPLASH_ACCESS_KEY}"
 curl -s "https://api.unsplash.com/search/photos?query=pleated%20skirt%20fashion&per_page=8&orientation=landscape" \
   -H "Authorization: Client-ID $ACCESS_KEY" \
 | python3 -c "import sys,json;d=json.load(sys.stdin);[print(r['id'],'|',r.get('alt_description')) for r in d['results']]"
@@ -110,7 +110,7 @@ curl -s -o cand.jpg "https://images.unsplash.com/photo-<ID>?w=400"
 ### 3. 去重检查（跨文章不得重复）
 
 ```bash
-cd /Users/steve/WebstormProjects/Guushu
+cd /Users/steve/IdeaProjects/Guushu
 grep -n "<ID>" scripts/image-sources.json        # 应无输出：新图未被其它文章使用
 python3 - <<'PY'
 import json, collections
